@@ -8,7 +8,7 @@ plugins {
     `maven-publish`
     signing
     id("dev.yumi.gradle.licenser") version "4.0.0"
-    id("com.gradleup.shadow") version "9.2.2" apply false
+    id("com.gradleup.shadow") version "9.6.1" apply false
     id("de.eldoria.plugin-yml.bukkit") version "0.9.0" apply false
     id("dev.s7a.gradle.minecraft.server") version "4.0.2" apply false
 }
@@ -20,7 +20,13 @@ license {
     rule(file("LICENSE"))
 }
 
+val spigotApi = "org.spigotmc:spigot-api:26.4.1-R0.1-SNAPSHOT"
+
 allprojects {
+    tasks.withType<JavaCompile>().configureEach {
+        options.release.set(17)
+    }
+
     repositories {
         mavenCentral()
         maven("https://hub.spigotmc.org/nexus/content/repositories/snapshots/")
@@ -28,11 +34,11 @@ allprojects {
 }
 
 dependencies {
-    compileOnly("org.spigotmc:spigot-api:1.19.3-R0.1-SNAPSHOT")
+    compileOnly(spigotApi)
     compileOnly("org.jetbrains:annotations:26.1.0")
 }
 
-val sourceJar by tasks.registering(Jar::class) {
+val sourceJar = tasks.register<Jar>("sourceJar") {
     archiveClassifier.set("sources")
     from(sourceSets["main"].allSource)
 }
@@ -48,8 +54,8 @@ publishing {
                 }
             )
             credentials {
-                username = project.properties["credentials.username"].toString()
-                password = project.properties["credentials.password"].toString()
+                username = providers.gradleProperty("credentials.username").orNull
+                password = providers.gradleProperty("credentials.password").orNull
             }
         }
     }
@@ -96,7 +102,7 @@ project(":test") {
     apply(plugin = "dev.s7a.gradle.minecraft.server")
 
     dependencies {
-        compileOnly("org.spigotmc:spigot-api:1.19.3-R0.1-SNAPSHOT")
+        compileOnly(spigotApi)
         implementation(project(":"))
     }
 
@@ -120,7 +126,7 @@ project(":test") {
             }
         }
 
-        jarUrl.set(JarUrl.Paper("1.19.3"))
+        jarUrl.set(JarUrl.Paper("26.3"))
         agreeEula.set(true)
     }
 
