@@ -7,14 +7,18 @@ plugins {
     java
     `maven-publish`
     signing
-    id("org.cadixdev.licenser") version "0.6.1"
-    id("com.github.johnrengelman.shadow") version "8.1.1" apply false
-    id("net.minecrell.plugin-yml.bukkit") version "0.6.0" apply false
+    id("dev.yumi.gradle.licenser") version "4.0.0"
+    id("com.gradleup.shadow") version "9.2.2" apply false
+    id("de.eldoria.plugin-yml.bukkit") version "0.9.0" apply false
     id("dev.s7a.gradle.minecraft.server") version "4.0.2" apply false
 }
 
 group = "dev.s7a"
 version = "1.0.0"
+
+license {
+    rule(file("LICENSE"))
+}
 
 allprojects {
     repositories {
@@ -87,8 +91,8 @@ signing {
 
 project(":test") {
     apply(plugin = "java")
-    apply(plugin = "com.github.johnrengelman.shadow")
-    apply(plugin = "net.minecrell.plugin-yml.bukkit")
+    apply(plugin = "com.gradleup.shadow")
+    apply(plugin = "de.eldoria.plugin-yml.bukkit")
     apply(plugin = "dev.s7a.gradle.minecraft.server")
 
     dependencies {
@@ -102,13 +106,17 @@ project(":test") {
         apiVersion = "1.13"
     }
 
-    task<LaunchMinecraftServerTask>("testPlugin") {
+    val pluginJar = tasks.named<ShadowJar>("shadowJar") {
+        archiveClassifier.set("")
+    }
+
+    tasks.register<LaunchMinecraftServerTask>("testPlugin") {
         dependsOn("build")
 
         doFirst {
             copy {
-                from(buildDir.resolve("libs/${project.name}.jar"))
-                into(buildDir.resolve("MinecraftServer/plugins"))
+                from(pluginJar.flatMap { it.archiveFile })
+                into(layout.buildDirectory.dir("MinecraftServer/plugins"))
             }
         }
 
@@ -116,11 +124,7 @@ project(":test") {
         agreeEula.set(true)
     }
 
-    tasks.withType<ShadowJar> {
-        archiveClassifier.set("")
-    }
-
     tasks.build {
-        dependsOn("shadowJar")
+        dependsOn(pluginJar)
     }
 }
