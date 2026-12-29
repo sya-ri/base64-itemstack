@@ -8,7 +8,7 @@ plugins {
     `maven-publish`
     signing
     id("dev.yumi.gradle.licenser") version "4.0.0"
-    id("com.gradleup.shadow") version "9.2.2" apply false
+    id("com.gradleup.shadow") version "9.6.1" apply false
     id("de.eldoria.plugin-yml.bukkit") version "0.9.0" apply false
     id("dev.s7a.gradle.minecraft.server") version "4.0.2" apply false
 }
