@@ -15,5 +15,5 @@ jobs:
           java-version: '25'
       - name: Check licenses
         run: ./gradlew checkLicenses
-      - name: Build
-        run: ./gradlew build
+      - name: Build and check Javadoc
+        run: ./gradlew build :javadoc

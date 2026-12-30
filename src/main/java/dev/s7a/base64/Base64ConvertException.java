@@ -26,14 +26,26 @@ package dev.s7a.base64;
 
 import org.jetbrains.annotations.NotNull;
 
+/** Indicates that an item stack could not be encoded or decoded. */
 public class Base64ConvertException extends RuntimeException {
+    /** The original failure reported by the codec or a Bukkit object stream. */
     private final Exception exception;
 
+    /**
+     * Wraps the conversion failure.
+     *
+     * @param exception the original exception
+     */
     public Base64ConvertException(@NotNull Exception exception) {
         super(exception.getClass().getSimpleName() + ": " + exception.getMessage());
         this.exception = exception;
     }
 
+    /**
+     * Returns the exception that interrupted conversion.
+     *
+     * @return the original exception
+     */
     public @NotNull Exception getException() {
         return exception;
     }

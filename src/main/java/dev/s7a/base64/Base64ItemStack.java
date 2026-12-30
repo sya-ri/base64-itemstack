@@ -34,10 +34,18 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.util.Base64;
 
+/** Converts Bukkit item stacks to and from Base64 using Bukkit object streams. */
 public class Base64ItemStack {
     private Base64ItemStack() {
     }
 
+    /**
+     * Serializes an item stack, preserving an empty slot as {@code null}.
+     *
+     * @param item the item stack or {@code null} for an empty slot
+     * @return the Base64 representation of the serialized value
+     * @throws Base64ConvertException if the value cannot be serialized
+     */
     public static @NotNull String encode(@Nullable ItemStack item) throws Base64ConvertException {
         try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
              BukkitObjectOutputStream dataOutput = new BukkitObjectOutputStream(outputStream)) {
@@ -48,6 +56,14 @@ public class Base64ItemStack {
         }
     }
 
+    /**
+     * Restores an item stack from trusted data produced by {@link #encode(ItemStack)}.
+     * The server must be able to read the serialized item format.
+     *
+     * @param base64 the encoded value
+     * @return the restored item stack or {@code null} for an empty slot
+     * @throws Base64ConvertException if the data cannot be decoded or deserialized
+     */
     public static @Nullable ItemStack decode(@NotNull String base64) throws Base64ConvertException {
         try (ByteArrayInputStream inputStream = new ByteArrayInputStream(decodeBase64(base64));
              BukkitObjectInputStream dataInput = new BukkitObjectInputStream(inputStream)) {
