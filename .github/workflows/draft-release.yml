@@ -1,0 +1,46 @@
+name: Draft GitHub release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag (for example v1.0.1)
+        type: string
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  draft:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check out a release from master
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          git merge-base --is-ancestor "refs/tags/$TAG" HEAD
+          git checkout --detach "refs/tags/$TAG"
+          grep -Fx "version = \"${TAG#v}\"" build.gradle.kts
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Build the library, sources and Javadoc
+        run: |
+          ./gradlew checkLicenses build :sourcesJar :plainJavadocJar --no-daemon
+          cd build/libs
+          sha256sum "base64-itemstack-${TAG#v}"{.jar,-sources.jar,-javadoc.jar} > SHA256SUMS
+      - name: Create a draft with the checksums and JARs
+        working-directory: build/libs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$TAG" --verify-tag --draft --title "$TAG" --generate-notes \
+            "base64-itemstack-${TAG#v}"{.jar,-sources.jar,-javadoc.jar} SHA256SUMS

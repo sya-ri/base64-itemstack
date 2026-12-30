@@ -6,6 +6,9 @@ workflows:
     '.github/workflows/build.yml':
         - 'actions/checkout@v7'
         - 'actions/setup-java@v6'
+    '.github/workflows/draft-release.yml':
+        - 'actions/checkout@v7'
+        - 'actions/setup-java@v6'
     '.github/workflows/publish.yml':
         - 'actions/checkout@v7'
         - 'actions/setup-java@v6'
